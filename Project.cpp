@@ -3,31 +3,36 @@
 #include <vector>
 #include <windows.h>
 using namespace std;
-int int_input(int max); // add max number input
+int int_input(int max, int min); // add max number input
 
 class GOL
 {
-  const static int ROWS = 20;
-  const static int COLS = 20;
+public:
+  const static int ROWS = 30;
+  const static int COLS = 50;
 
-  float row_prices[ROWS];
   bool field[ROWS][COLS]; // = {0}; // create 2d array
   // bool field[ROWS][COLS];// = {0}; // create 2d array
+  vector<vector<bool>> vec;
 
-public:
   void display_field(int frame);
-  void update_field();
+  bool update_field();
   void display_field_H(int frame);
   void update_field_H();
-  void init_sample();
+  void init_sample(int preset, int x, int y);
   void init_random();
   int sumof(int r, int s);
   int sumof_H(int r, int s);
-  bool check(int A)     // tried casting the bools to bools but they Really wanted to be ints, so we have this 
+  bool check(int A) // tried casting the bools to bools but they Really wanted to be ints, so we have this
   {
-    if (A==0)
-    {return 0;}
-    else{return 1;}
+    if (A == 0)
+    {
+      return 0;
+    }
+    else
+    {
+      return 1;
+    }
   }
 };
 
@@ -74,58 +79,226 @@ int GOL::sumof(int r, int s)
 
 void GOL::init_random()
 {
- for (int r = 0; r < ROWS; r++)
+  for (int r = 0; r < ROWS; r++)
   {
     // cout << "Row "<<  setw(2) << right << r + 1 << "    "; // row numbers
     for (int s = 0; s < COLS; s++)
     {
-     field[r][s] = (rand()%3? 0 : 1 );
-
+      field[r][s] = (rand() % 3 ? 0 : 1);
     }
-   
   }
-
-
 }
 
-void GOL::init_sample()
+void GOL::init_sample(int preset, int x, int y)
 {
-for (int r = 0; r < ROWS; r++)
+
+  int locx = x;
+  int locy = y;
+  switch (preset)
   {
-    for (int s = 0; s < COLS; s++)
+  case 0: /// Clear board
+    for (int r = 0; r < ROWS; r++)
     {
-     field[r][s] = 0;
+      for (int s = 0; s < COLS; s++)
+      {
+        field[r][s] = 0;
+      }
     }
+
+    break;
+
+  case 1: // 2x2
+  {
+
+    field[locy][locx] = 1;
+    field[locy + 1][locx] = 1;
+    field[locy][locx + 1] = 1;
+    field[locy + 1][locx + 1] = 1;
+    break;
   }
+  case 2: // beehive
+  {
 
-   // insert glider 
-int locx=2;
-int locy=2;
+    field[locy][locx] = 1;
+    field[locy + 1][locx] = 1;
+    field[locy - 1][locx + 1] = 1;
+    field[locy + 2][locx + 1] = 1;
+    field[locy][locx + 2] = 1;
+    field[locy + 1][locx + 2] = 1;
+    break;
+  }
+  case 3: // loaf
+  {
 
-field[locy-1][locx-1] = 1;
-field[locy-1][locx+1] = 1;
-field[locy][locx] = 1;
-field[locy][locx+1] = 1;
-field[locy+1][locx] = 1;
+    field[locy][locx] = 1;
+    field[locy][locx + 1] = 1;
 
-// blinker
+    field[locy + 1][locx - 1] = 1;
+    field[locy + 1][locx + 2] = 1;
 
- locx=15;
- locy=12;
+    field[locy + 2][locx] = 1;
+    field[locy + 2][locx + 2] = 1;
 
-field[locy-1][locx] = 1;
-field[locy][locx] = 1;
-field[locy+1][locx] = 1;
+    field[locy + 3][locx + 1] = 1;
+
+    break;
+  }
+  case 4: // boat
+  {
+
+    field[locy][locx] = 1;
+    field[locy][locx + 1] = 1;
+    field[locy + 1][locx] = 1;
+    field[locy + 1][locx + 2] = 1;
+    field[locy + 2][locx + 1] = 1;
+    break;
+  }
+  case 5: // tub
+  {
+
+    field[locy][locx + 1] = 1;
+    field[locy + 1][locx] = 1;
+    field[locy + 1][locx + 2] = 1;
+    field[locy + 2][locx + 1] = 1;
+    break;
+  }
+    //////                   OSCILLATORS
+  case 7: // blinker
+
+    field[locy - 1][locx] = 1;
+    field[locy][locx] = 1;
+    field[locy + 1][locx] = 1;
+    break;
+
+  case 8: // TOAD
+
+    field[locy][locx] = 1;
+    field[locy][locx + 1] = 1;
+    field[locy][locx + 2] = 1;
+
+    field[locy + 1][locx - 1] = 1;
+    field[locy + 1][locx] = 1;
+    field[locy + 1][locx + 1] = 1;
+    break;
+
+  case 9: // beacon
+    field[locy][locx] = 1;
+    field[locy][locx + 1] = 1;
+
+    field[locy + 1][locx] = 1;
+
+    field[locy + 2][locx + 3] = 1;
+
+    field[locy + 3][locx + 2] = 1;
+    field[locy + 3][locx + 3] = 1;
+    break;
+
+  case 10: // Pulsar
+
+  {
+    field[locy][locx + 2] = 1;
+    field[locy][locx + 3] = 1;
+    field[locy][locx + 4] = 1;
+    field[locy][locx + 8] = 1;
+    field[locy][locx + 9] = 1;
+    field[locy][locx + 10] = 1;
+
+    field[locy + 2][locx] = 1;
+    field[locy + 2][locx + 5] = 1;
+    field[locy + 2][locx + 7] = 1;
+    field[locy + 2][locx + 12] = 1;
+
+    field[locy + 3][locx] = 1;
+    field[locy + 3][locx + 5] = 1;
+    field[locy + 3][locx + 7] = 1;
+    field[locy + 3][locx + 12] = 1;
+
+    field[locy + 4][locx] = 1;
+    field[locy + 4][locx + 5] = 1;
+    field[locy + 4][locx + 7] = 1;
+    field[locy + 4][locx + 12] = 1;
+
+    field[locy + 5][locx + 2] = 1;
+    field[locy + 5][locx + 3] = 1;
+    field[locy + 5][locx + 4] = 1;
+    field[locy + 5][locx + 8] = 1;
+    field[locy + 5][locx + 9] = 1;
+    field[locy + 5][locx + 10] = 1;
+
+    field[locy + 7][locx + 2] = 1;
+    field[locy + 7][locx + 3] = 1;
+    field[locy + 7][locx + 4] = 1;
+    field[locy + 7][locx + 8] = 1;
+    field[locy + 7][locx + 9] = 1;
+    field[locy + 7][locx + 10] = 1;
 
 
+       field[locy + 8][locx] = 1;
+    field[locy + 8][locx + 5] = 1;
+    field[locy + 8][locx + 7] = 1;
+    field[locy + 8][locx + 12] = 1;
+
+    field[locy + 9][locx] = 1;
+    field[locy + 9][locx + 5] = 1;
+    field[locy + 9][locx + 7] = 1;
+    field[locy + 9][locx + 12] = 1;
+
+    field[locy + 10][locx] = 1;
+    field[locy + 10][locx + 5] = 1;
+    field[locy + 10][locx + 7] = 1;
+    field[locy + 10][locx + 12] = 1;
+
+        field[locy + 12][locx + 2] = 1;
+    field[locy + 12][locx + 3] = 1;
+    field[locy + 12][locx + 4] = 1;
+    field[locy + 12][locx + 8] = 1;
+    field[locy + 12][locx + 9] = 1;
+    field[locy + 12][locx + 10] = 1;
+    break;
+  }
+  
+  case 11: //penta decatalon
+{
+field[locy][locx + 1] = 1;
+
+field[locy+1][locx + 1] = 1;
+
+field[locy+2][locx  ] = 1;
+field[locy+2][locx + 2] = 1;
+
+field[locy+3][locx + 1] = 1;
+field[locy+4][locx + 1] = 1;
+field[locy+5][locx + 1] = 1;
+field[locy+6][locx + 1] = 1;
+
+field[locy+7][locx  ] = 1;
+field[locy+7][locx + 2] = 1;
+
+field[locy+8][locx + 1] = 1;
+field[locy+9][locx + 1] = 1;
+break;
+}
+
+
+  
+  case 13: // glider
+           //  insert glider
+
+    field[locy - 1][locx - 1] = 1;
+    field[locy - 1][locx + 1] = 1;
+    field[locy][locx] = 1;
+    field[locy][locx + 1] = 1;
+    field[locy + 1][locx] = 1;
+    break;
+  }
 }
 
 void GOL::display_field(int frame)
 {
-cout << "Generation: "<<frame <<endl;
+  cout << "Generation: " << frame << endl;
   for (int r = 0; r < ROWS; r++)
   {
-  
+
     for (int s = 0; s < COLS; s++)
     {
       cout << (field[r][s] ? "O" : ".");
@@ -134,23 +307,26 @@ cout << "Generation: "<<frame <<endl;
   }
 }
 
-void GOL::update_field()
+bool GOL::update_field()
 {
   bool temp[ROWS][COLS];
   int sum = 0;
-  int total=0;
+  int total = 0;
   for (int r = 0; r < ROWS; r++)
   {
     // cout << "Row "<<  setw(2) << right << r + 1 << "    "; // row numbers
     for (int s = 0; s < COLS; s++)
     {
-      //sumof(r,s)
-      sum =sumof(r, s);
-      total=total+sum;
+      // sumof(r,s)
+      sum = sumof(r, s);
+      total = total + sum;
 
-      //cout<<sum <<"="<< check(field[r - 1][s - 1]) << check(field[r][s - 1]) << check(field[r + 1][s - 1] )<<check( field[r][s - 1]) << check(field[r][s + 1] )<< check(field[r + 1][s - 1]) << check(field[r + 1][s]) << check(field[r + 1][s + 1])<<endl;
+      // cout<<sum <<"="<< check(field[r - 1][s - 1]) << check(field[r][s - 1]) << check(field[r + 1][s - 1] )<<check( field[r][s - 1]) << check(field[r][s + 1] )<< check(field[r + 1][s - 1]) << check(field[r + 1][s]) << check(field[r + 1][s + 1])<<endl;
 
-      if(sum==3){ temp[r][s] = 1;} 
+      if (sum == 3)
+      {
+        temp[r][s] = 1;
+      }
       else if (sum == 2 && field[r][s])
       {
         temp[r][s] = 1;
@@ -159,116 +335,114 @@ void GOL::update_field()
       {
         temp[r][s] = 0;
       }
-      //cout << (field[r][s] ? "O" : ".");
-    }    
+      // cout << (field[r][s] ? "O" : ".");
+    }
   }
 
-
-  int stale =1;
- for (int r = 0; r < ROWS; r++)
-{
+  int stale = 1;
+  for (int r = 0; r < ROWS; r++)
+  {
     for (int s = 0; s < COLS; s++)
     {
-      if(!(field[r][s]== temp[r][s]))
+      if (!(field[r][s] == temp[r][s]))
       {
-        stale =0;
+        stale = 0;
       }
     }
   }
-//cout<<stale;
+  // cout<<stale;
 
- for (int r = 0; r < ROWS; r++)
-{
+  for (int r = 0; r < ROWS; r++)
+  {
     for (int s = 0; s < COLS; s++)
     {
-      field[r][s]= temp[r][s];
+      field[r][s] = temp[r][s];
     }
   }
 
-  //cout<<total;
-if (stale==1)
-  {
-    init_random();
-  }
+  // cout<<total;
+  return stale;
 }
 
 int GOL::sumof_H(int r, int s)
 {
-    int sum = 0;
+  int sum = 0;
 
   if (s > 0)
-        sum += field[r][s - 1];
-    if (s < COLS - 1)
-        sum += field[r][s + 1];
-    if (r > 0)
+    sum += field[r][s - 1];
+  if (s < COLS - 1)
+    sum += field[r][s + 1];
+  if (r > 0)
+  {
+    if (r % 2 == 0)
     {
-        if (r % 2 == 0)
-        {
-            if (s > 0)
-                sum += field[r - 1][s - 1];
+      if (s > 0)
+        sum += field[r - 1][s - 1];
 
-            sum += field[r - 1][s];
-        }
-        else
-        {
-            sum += field[r - 1][s];
-
-            if (s < COLS - 1)
-                sum += field[r - 1][s + 1];
-        }
+      sum += field[r - 1][s];
     }
-
-    if (r < ROWS - 1)
+    else
     {
-        if (r % 2 == 0)
-        {
-            if (s > 0)
-                sum += field[r + 1][s - 1];
+      sum += field[r - 1][s];
 
-            sum += field[r + 1][s];
-        }
-        else
-        {
-            sum += field[r + 1][s];
-
-            if (s < COLS - 1)
-                sum += field[r + 1][s + 1];
-        }
+      if (s < COLS - 1)
+        sum += field[r - 1][s + 1];
     }
+  }
 
-    return sum;
+  if (r < ROWS - 1)
+  {
+    if (r % 2 == 0)
+    {
+      if (s > 0)
+        sum += field[r + 1][s - 1];
+
+      sum += field[r + 1][s];
+    }
+    else
+    {
+      sum += field[r + 1][s];
+
+      if (s < COLS - 1)
+        sum += field[r + 1][s + 1];
+    }
+  }
+
+  return sum;
 }
 
-void GOL::display_field_H(int frame )
+void GOL::display_field_H(int frame)
 {
-  cout << "Generation: "<<frame <<endl;
-    for (int r = 0; r < ROWS; r++)
-    {
-        if (r % 2 == 1)
-            cout << " ";
+  cout << "Generation: " << frame << endl;
+  for (int r = 0; r < ROWS; r++)
+  {
+    if (r % 2 == 1)
+      cout << " ";
 
-        for (int s = 0; s < COLS; s++)
-        {
-            cout << (field[r][s] ? "O" : ".") << " ";
-        }
-        cout << endl;
+    for (int s = 0; s < COLS; s++)
+    {
+      cout << (field[r][s] ? "O" : ".") << " ";
     }
+    cout << endl;
+  }
 }
 
 void GOL::update_field_H()
 {
   bool temp[ROWS][COLS];
   int sum = 0;
-  int total=0;
+  int total = 0;
   for (int r = 0; r < ROWS; r++)
   {
     for (int s = 0; s < COLS; s++)
     {
-      sum =sumof_H(r, s);
-      total=total+sum;
+      sum = sumof_H(r, s);
+      total = total + sum;
 
-
-      if(sum==3){ temp[r][s] = 1;} 
+      if (sum == 3)
+      {
+        temp[r][s] = 1;
+      }
       else if (sum == 2 && field[r][s])
       {
         temp[r][s] = 1;
@@ -277,7 +451,7 @@ void GOL::update_field_H()
       {
         temp[r][s] = 0;
       }
-    }    
+    }
   }
   for (int r = 0; r < ROWS; r++)
   {
@@ -286,61 +460,136 @@ void GOL::update_field_H()
       field[r][s] = temp[r][s];
     }
   }
-  if (total==0)
+  if (total == 0)
   {
     init_random();
   }
 }
 
+/*
+void GOL::change_filed_size()
+{
+cout<<"Enter the width you would like (0 to 100)";
+ROWS=
+}
+*/
+
 /////////////////////////////////////////////
 
 int main()
 {
-  int choice = 0;
-  bool receive = false;
+  int grid_choice = 0;
+  int choice;
+  int preset_choice = 0;
+  bool receive = 0;
+  int delay = 8;
+  bool stale = 0; // a stale state is one in which nothing changes in one update
+  cout << "select a grid:\n";
+  cout << "1.  square grid (normal game of life) \n2. hex grid\n";
   do
   {
 
-    cout << "enter 1 for base grid 2 for hex grid: ";
-    cin >> choice;
-    if(choice == 1 || choice == 2)receive=true;
-  }while(receive==false);
-  switch (choice)
+    cin >> grid_choice;
+    if (grid_choice == 1 || grid_choice == 2)
+      receive = 1;
+  } while (receive == 0);
+  cin.ignore(1);
+  switch (grid_choice)
   {
   case 1:
+  {
     GOL game;
-    game.init_random();
-    game.init_sample();
-    for (int i =0;i<50;i++)
+    receive = 0;
+
+    cout << "select a preset:" << endl;
+    cout << "0. Random\n \
+STATIC STRUCTURES: \n \
+    1.  2x2\n \
+    2.  Bee-hive\n \
+    3.  Loaf\n \
+    4.  Boat\n \
+    5.  Tub\n \
+    6.  All Statics\n  \
+OSCILLATORS\n \
+    7.  Blinker\n \
+    8.  toad\n \
+    9.  Beacon\n \
+    10. Pulsar\n \
+    11. Penta-Decathlon\n \
+    12. All oscillators\n  ";
+    cin.clear();
+
+    // choice = int_input(0, 16); //this input function just dosent work here,
+
+    do
+    {
+      cout << "enter a number:";
+      cin >> choice;
+      if (choice > -1 && grid_choice < 16)
+        receive = 1;
+    } while (receive == 0);
+
+    if (choice == 0)
+    {
+      game.init_sample(0, 0, 0); // clear the field
+      game.init_random();
+    }
+    else if (choice == 6) // a smattering of non-moving fellas
+    {
+      game.init_sample(0, 0, 0); // clear the field
+      game.init_sample(1, 5, 5);
+      game.init_sample(2, 5, 15);
+      game.init_sample(3, 15, 5);
+      game.init_sample(4, 25, 5);
+      game.init_sample(5, 25, 15);
+    }
+    else if (choice == 12) //    assortment of oscilating guys
+    {
+           game.init_sample(0, 0, 0); // clear the field
+      game.init_sample(7, 5, 5);
+      game.init_sample(8, 5, 15);
+      game.init_sample(9, 25, 5);
+      game.init_sample(10, 25, 3);
+      game.init_sample(11, 15, 15);
+    }
+    else
+    {
+
+      game.init_sample(0, 0, 0); // clear the field
+      game.init_sample(choice, 5, 5);
+    }
+
+    for (int i = 0; i < 50; i++)
     {
       game.display_field(i);
-      
+
       Sleep(800);
       system("cls");
-      //cout<<"++++++++++++++++++++++++++++++++++++++"<<endl;
-      game.update_field();
-      
+      // cout<<"++++++++++++++++++++++++++++++++++++++"<<endl;
+      stale = game.update_field();
     }
     break;
+  }
   case 2:
+  {
     GOL gameH;
     gameH.init_random();
-    for (int i =0;i<50;i++)
+    for (int i = 0; i < 50; i++)
     {
       gameH.display_field_H(i);
       Sleep(800);
       system("cls");
-      //cout<<"++++++++++++++++++++++++++++++++++++++"<<endl;
+
       gameH.update_field_H();
     }
     break;
+  }
   default:
     break;
   }
-  
 }
 
-int int_input(int max = INT_MAX)
+int int_input(int max = INT_MAX, int min = 0)
 {
   string input;
 
@@ -348,7 +597,11 @@ int int_input(int max = INT_MAX)
   {
     bool baddata = 0;
     bool negative = 0;
+
+    cin.clear();
+    cin.clear();
     getline(cin, input);
+
     if (char(input[0]) == '-')
     {
       negative = 1;
@@ -371,6 +624,12 @@ int int_input(int max = INT_MAX)
       cin.clear();
     }
     else if (!((stoi(input) * (negative ? -1 : 1)) > 0 && (stoi(input) * (negative ? -1 : 1)) <= max))
+    {
+      cout << "invalid input: ";
+      cout << input << endl;
+      cin.clear();
+    }
+    else if (!((stoi(input) * (negative ? -1 : 1)) > 0 && (stoi(input) * (negative ? -1 : 1)) >= min))
     {
       cout << "invalid input: ";
       cout << input << endl;
