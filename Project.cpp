@@ -13,14 +13,14 @@ public:
 
   bool field[ROWS][COLS]; // = {0}; // create 2d array
   // bool field[ROWS][COLS];// = {0}; // create 2d array
-  vector<vector<bool>> vec;
 
   void display_field(int frame);
   bool update_field();
   void display_field_H(int frame);
-  void update_field_H();
+  bool update_field_H();
   void init_sample(int preset, int x, int y);
   void init_random();
+  void Demo();
   int sumof(int r, int s);
   int sumof_H(int r, int s);
   bool check(int A) // tried casting the bools to bools but they Really wanted to be ints, so we have this
@@ -69,7 +69,7 @@ int GOL::sumof(int r, int s)
     {
       sum = sum + check(field[r + 1][s - 1]);
     }
-    if (s < COLS)
+    if (s <= COLS)
     {
       sum = sum + check(field[r + 1][s + 1]);
     }
@@ -171,7 +171,7 @@ void GOL::init_sample(int preset, int x, int y)
     break;
 
   case 8: // TOAD
-
+  {
     field[locy][locx] = 1;
     field[locy][locx + 1] = 1;
     field[locy][locx + 2] = 1;
@@ -180,8 +180,10 @@ void GOL::init_sample(int preset, int x, int y)
     field[locy + 1][locx] = 1;
     field[locy + 1][locx + 1] = 1;
     break;
+  }
 
   case 9: // beacon
+  {
     field[locy][locx] = 1;
     field[locy][locx + 1] = 1;
 
@@ -192,7 +194,7 @@ void GOL::init_sample(int preset, int x, int y)
     field[locy + 3][locx + 2] = 1;
     field[locy + 3][locx + 3] = 1;
     break;
-
+  }
   case 10: // Pulsar
 
   {
@@ -232,8 +234,7 @@ void GOL::init_sample(int preset, int x, int y)
     field[locy + 7][locx + 9] = 1;
     field[locy + 7][locx + 10] = 1;
 
-
-       field[locy + 8][locx] = 1;
+    field[locy + 8][locx] = 1;
     field[locy + 8][locx + 5] = 1;
     field[locy + 8][locx + 7] = 1;
     field[locy + 8][locx + 12] = 1;
@@ -248,7 +249,7 @@ void GOL::init_sample(int preset, int x, int y)
     field[locy + 10][locx + 7] = 1;
     field[locy + 10][locx + 12] = 1;
 
-        field[locy + 12][locx + 2] = 1;
+    field[locy + 12][locx + 2] = 1;
     field[locy + 12][locx + 3] = 1;
     field[locy + 12][locx + 4] = 1;
     field[locy + 12][locx + 8] = 1;
@@ -256,40 +257,101 @@ void GOL::init_sample(int preset, int x, int y)
     field[locy + 12][locx + 10] = 1;
     break;
   }
-  
-  case 11: //penta decatalon
-{
-field[locy][locx + 1] = 1;
 
-field[locy+1][locx + 1] = 1;
+  case 11: // penta decatalon
+  {
+    field[locy][locx + 1] = 1;
 
-field[locy+2][locx  ] = 1;
-field[locy+2][locx + 2] = 1;
+    field[locy + 1][locx + 1] = 1;
 
-field[locy+3][locx + 1] = 1;
-field[locy+4][locx + 1] = 1;
-field[locy+5][locx + 1] = 1;
-field[locy+6][locx + 1] = 1;
+    field[locy + 2][locx] = 1;
+    field[locy + 2][locx + 2] = 1;
 
-field[locy+7][locx  ] = 1;
-field[locy+7][locx + 2] = 1;
+    field[locy + 3][locx + 1] = 1;
+    field[locy + 4][locx + 1] = 1;
+    field[locy + 5][locx + 1] = 1;
+    field[locy + 6][locx + 1] = 1;
 
-field[locy+8][locx + 1] = 1;
-field[locy+9][locx + 1] = 1;
-break;
-}
+    field[locy + 7][locx] = 1;
+    field[locy + 7][locx + 2] = 1;
 
+    field[locy + 8][locx + 1] = 1;
+    field[locy + 9][locx + 1] = 1;
+    break;
+  }
 
-  
   case 13: // glider
            //  insert glider
-
+  {
     field[locy - 1][locx - 1] = 1;
     field[locy - 1][locx + 1] = 1;
     field[locy][locx] = 1;
     field[locy][locx + 1] = 1;
     field[locy + 1][locx] = 1;
     break;
+  }
+
+  case 14: // light weight space ship
+  {
+
+    field[locy][locx + 1] = 1;
+    field[locy][locx + 2] = 1;
+    field[locy][locx + 3] = 1;
+    field[locy][locx + 4] = 1;
+
+    field[locy + 1][locx] = 1;
+    field[locy + 1][locx + 4] = 1;
+
+    field[locy + 2][locx + 4] = 1;
+
+    field[locy + 3][locx] = 1;
+    field[locy + 3][locx + 3] = 1;
+    break;
+  }
+
+  case 15: // med. spaceship
+
+  {
+    field[locy][locx + 1] = 1;
+    field[locy][locx + 2] = 1;
+    field[locy][locx + 3] = 1;
+    field[locy][locx + 4] = 1;
+    field[locy][locx + 5] = 1;
+
+    field[locy + 1][locx] = 1;
+    field[locy + 1][locx + 5] = 1;
+
+    field[locy + 2][locx + 5] = 1;
+
+    field[locy + 3][locx] = 1;
+    field[locy + 3][locx + 4] = 1;
+
+    field[locy + 4][locx + 2] = 1;
+    break;
+  }
+
+  case 16: // hvy. spaceship
+
+  {
+    field[locy][locx + 1] = 1;
+    field[locy][locx + 2] = 1;
+    field[locy][locx + 3] = 1;
+    field[locy][locx + 4] = 1;
+    field[locy][locx + 5] = 1;
+        field[locy][locx + 6] = 1;
+
+    field[locy + 1][locx] = 1;
+    field[locy + 1][locx + 6] = 1;
+
+    field[locy + 2][locx + 6] = 1;
+
+    field[locy + 3][locx] = 1;
+    field[locy + 3][locx + 5] = 1;
+
+    field[locy + 4][locx + 2] = 1;
+    field[locy + 4][locx + 3] = 1;
+    break;
+  }
   }
 }
 
@@ -427,7 +489,7 @@ void GOL::display_field_H(int frame)
   }
 }
 
-void GOL::update_field_H()
+bool GOL::update_field_H()
 {
   bool temp[ROWS][COLS];
   int sum = 0;
@@ -453,6 +515,19 @@ void GOL::update_field_H()
       }
     }
   }
+
+  int stale = 1;
+  for (int r = 0; r < ROWS; r++)
+  {
+    for (int s = 0; s < COLS; s++)
+    {
+      if (!(field[r][s] == temp[r][s]))
+      {
+        stale = 0;
+      }
+    }
+  }
+
   for (int r = 0; r < ROWS; r++)
   {
     for (int s = 0; s < COLS; s++)
@@ -460,12 +535,29 @@ void GOL::update_field_H()
       field[r][s] = temp[r][s];
     }
   }
-  if (total == 0)
-  {
-    init_random();
-  }
+
+  return stale;
 }
 
+void GOL::Demo()
+{
+
+  // square grid
+  // random
+  // wun until stale
+  // load up presets: stills
+  // run 3 frames
+  // load uposcillators
+  // run 5 frames
+
+  // load up flyers
+  // run till stale
+
+  // cls
+  //  load up hex field, random
+
+  //
+}
 /*
 void GOL::change_filed_size()
 {
@@ -516,10 +608,15 @@ OSCILLATORS\n \
     9.  Beacon\n \
     10. Pulsar\n \
     11. Penta-Decathlon\n \
-    12. All oscillators\n  ";
-    cin.clear();
+    12. All oscillators\n  \
+MOVERS\n  \
+    13. Glider\n  \
+    14. Light Spaceship\n  \
+    15. Medium Spaceship\n  \
+    16. Heavy Spaceship\n  \
+    17. All movers\n  ";
 
-    // choice = int_input(0, 16); //this input function just dosent work here,
+    cin.clear();
 
     do
     {
@@ -545,14 +642,24 @@ OSCILLATORS\n \
     }
     else if (choice == 12) //    assortment of oscilating guys
     {
-           game.init_sample(0, 0, 0); // clear the field
+      game.init_sample(0, 0, 0); // clear the field
       game.init_sample(7, 5, 5);
-      game.init_sample(8, 5, 15);
-      game.init_sample(9, 25, 5);
+      game.init_sample(8, 5, 20);
+      game.init_sample(9, 30, 20);
+
       game.init_sample(10, 25, 3);
       game.init_sample(11, 15, 15);
     }
+    else if (choice == 17) //    assortment of oscilating guys
+    {
+      game.init_sample(0, 0, 0); // clear the field
+       game.init_sample(13, 15, 25);
+      game.init_sample(14, 5, 2);
+      game.init_sample(15, 5, 10);
+      game.init_sample(16, 5, 18);
+    }
     else
+
     {
 
       game.init_sample(0, 0, 0); // clear the field
@@ -563,7 +670,7 @@ OSCILLATORS\n \
     {
       game.display_field(i);
 
-      Sleep(800);
+      Sleep(400);
       system("cls");
       // cout<<"++++++++++++++++++++++++++++++++++++++"<<endl;
       stale = game.update_field();
