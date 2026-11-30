@@ -8,8 +8,8 @@ int int_input(int max, int min); // add max number input
 class GOL
 {
 public:
-  const static int ROWS = 30;
-  const static int COLS = 50;
+  const static int ROWS = 31;
+  const static int COLS = 51;
 
   bool field[ROWS][COLS]; // = {0}; // create 2d array
   // bool field[ROWS][COLS];// = {0}; // create 2d array
@@ -20,7 +20,7 @@ public:
   bool update_field_H();
   void init_sample(int preset, int x, int y);
   void init_random();
-  void Demo();
+  // void Demo();
   int sumof(int r, int s);
   int sumof_H(int r, int s);
   bool check(int A) // tried casting the bools to bools but they Really wanted to be ints, so we have this
@@ -338,7 +338,7 @@ void GOL::init_sample(int preset, int x, int y)
     field[locy][locx + 3] = 1;
     field[locy][locx + 4] = 1;
     field[locy][locx + 5] = 1;
-        field[locy][locx + 6] = 1;
+    field[locy][locx + 6] = 1;
 
     field[locy + 1][locx] = 1;
     field[locy + 1][locx + 6] = 1;
@@ -539,25 +539,6 @@ bool GOL::update_field_H()
   return stale;
 }
 
-void GOL::Demo()
-{
-
-  // square grid
-  // random
-  // wun until stale
-  // load up presets: stills
-  // run 3 frames
-  // load uposcillators
-  // run 5 frames
-
-  // load up flyers
-  // run till stale
-
-  // cls
-  //  load up hex field, random
-
-  //
-}
 /*
 void GOL::change_filed_size()
 {
@@ -570,25 +551,32 @@ ROWS=
 
 int main()
 {
-  int grid_choice = 0;
+  while (1)
+  {
+    int grid_choice = 0;
   int choice;
   int preset_choice = 0;
   bool receive = 0;
   int delay = 8;
   bool stale = 0; // a stale state is one in which nothing changes in one update
+        system("cls");
   cout << "select a grid:\n";
-  cout << "1.  square grid (normal game of life) \n2. hex grid\n";
+  cout << "1.  square grid (normal game of life) \n2. hex grid\n3. Demo mode\n 4. Quit\n";
   do
   {
 
     cin >> grid_choice;
-    if (grid_choice == 1 || grid_choice == 2)
+    if (grid_choice == 1 || grid_choice == 2 || grid_choice == 3 || grid_choice == 4)
       receive = 1;
   } while (receive == 0);
   cin.ignore(1);
   switch (grid_choice)
   {
-  case 1:
+    case 4:   //exit
+    {
+      return 0;
+    }
+  case 1:    //rectangular grid
   {
     GOL game;
     receive = 0;
@@ -650,10 +638,10 @@ MOVERS\n  \
       game.init_sample(10, 25, 3);
       game.init_sample(11, 15, 15);
     }
-    else if (choice == 17) //    assortment of oscilating guys
+    else if (choice == 17) //    assortment of moving guys
     {
       game.init_sample(0, 0, 0); // clear the field
-       game.init_sample(13, 15, 25);
+      game.init_sample(13, 15, 25);
       game.init_sample(14, 5, 2);
       game.init_sample(15, 5, 10);
       game.init_sample(16, 5, 18);
@@ -691,11 +679,95 @@ MOVERS\n  \
     }
     break;
   }
+  case 3:
+  {
+    int stale = 0;
+    // square grid
+    GOL gameD;
+    // random
+    gameD.init_random();
+    // Run until stale
+
+    // load up presets: stills
+    gameD.init_sample(0, 0, 0); // clear the field
+    gameD.init_sample(1, 5, 5);
+    gameD.init_sample(2, 5, 15);
+    gameD.init_sample(3, 15, 5);
+    gameD.init_sample(4, 25, 5);
+    gameD.init_sample(5, 25, 15);
+
+    for (int i = 0; i < 5; i++)
+    {
+      cout << "A display of static structures ";
+      gameD.display_field(i);
+
+      Sleep(800);
+      system("cls");
+
+      stale = gameD.update_field();
+    }
+    // run 3 frames
+    // load uposcillators
+    gameD.init_sample(0, 0, 0); // clear the field
+    gameD.init_sample(7, 5, 5);
+    gameD.init_sample(8, 5, 20);
+    gameD.init_sample(9, 30, 20);
+    gameD.init_sample(10, 25, 3);
+    gameD.init_sample(11, 15, 15);
+
+    // run 5 frames
+    for (int i = 0; i < 5; i++)
+    {
+      cout << "A display of oscillators ";
+      gameD.display_field(i);
+
+      Sleep(800);
+      system("cls");
+
+      stale = gameD.update_field();
+    }
+
+    // load up flyers
+    gameD.init_sample(0, 0, 0); // clear the field
+    gameD.init_sample(13, 15, 25);
+    gameD.init_sample(14, 5, 2);
+    gameD.init_sample(15, 5, 10);
+    gameD.init_sample(16, 5, 18);
+    // run till stale
+    stale = 0;
+
+    for (int i = 0; i < 25; i++)
+    {
+
+      cout << "A display of movers ";
+      gameD.display_field(i);
+      Sleep(300);
+      system("cls");
+      stale = gameD.update_field();
+
+      i++;
+    }
+
+    // cls
+    //  load up hex field, random
+    gameD.init_sample(0, 0, 0);
+    gameD.init_random();
+
+    for (int i = 0; i < 55; i++)
+    {
+      cout << "A display of Hexagon mode";
+      gameD.display_field_H(i);
+      Sleep(500);
+      system("cls");
+      gameD.update_field_H();
+    }
+    //
+  }
   default:
     break;
   }
 }
-
+}
 int int_input(int max = INT_MAX, int min = 0)
 {
   string input;
