@@ -919,7 +919,9 @@ MOVERS\n  \
       system("cls");
       gameD.update_field_H();
     }
+    gameD.init_random();
     runSDL(gameD, 1);
+    gameD.init_random();
     runSDL(gameD, 2);
     //
   }
