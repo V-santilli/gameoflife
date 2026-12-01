@@ -544,7 +544,7 @@ bool GOL::update_field_H()
 
 void GOL::display_SDL(SDL_Renderer* renderer)
 {
-  const int CELL_SIZE = 40;
+  const int size = 40;
   SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
   SDL_RenderClear(renderer);
 
@@ -553,10 +553,10 @@ void GOL::display_SDL(SDL_Renderer* renderer)
     for (int s = 0; s < COLS; s++)
     {
       SDL_FRect cell;
-      cell.x = s * CELL_SIZE;
-      cell.y = r * CELL_SIZE;
-      cell.w = CELL_SIZE - 1;
-      cell.h = CELL_SIZE - 1;
+      cell.x = s * size;
+      cell.y = r * size;
+      cell.w = size - 1;
+      cell.h = size - 1;
 
       if (field[r][s])
       {
@@ -574,9 +574,9 @@ void GOL::display_SDL(SDL_Renderer* renderer)
 
 void GOL::display_SDLH(SDL_Renderer* renderer)
 {
-  const float R = 22.5f;
-  const float X_SPACING = 1.732f * R;
-  const float Y_SPACING = 1.5f * R;
+  const float rad = 22.5f;
+  const float xDistance = 1.732f * rad;
+  const float yDistance = 1.5f * rad;
 
   SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
   SDL_RenderClear(renderer);
@@ -585,8 +585,26 @@ void GOL::display_SDLH(SDL_Renderer* renderer)
   {
     for (int s = 0; s < COLS; s++)
     {
-      float cx = 30 + s * X_SPACING + (r % 2) * (X_SPACING / 2);
-      float cy = 90 + r * Y_SPACING;
+      float cx = 30 + s * xDistance + (r % 2) * (xDistance / 2);
+      float cy = 90 + r * yDistance;
+      
+      float xOffset[6] = {
+        0, 0.866f * rad, 0.866f * rad,
+        0, -0.866f * rad, -0.866f * rad
+      };
+      float yOffset[6] = {
+        -rad, -0.5f * rad, 0.5f * rad,
+        rad, 0.5f * rad, -0.5f * rad
+      };
+
+      int indices[18] = {
+        0, 1, 2,
+        0, 2, 3,
+        0, 3, 4,
+        0, 4, 5,
+        0, 5, 6,
+        0, 6, 1
+      };
 
       SDL_FColor color;
       if (field[r][s])
@@ -604,43 +622,13 @@ void GOL::display_SDLH(SDL_Renderer* renderer)
       vertices[0].color = color;
       vertices[0].tex_coord = {0, 0};
 
-      float xOffset[6] = {
-        0, 0.866f * R, 0.866f * R,
-        0, -0.866f * R, -0.866f * R
-      };
-
-      float yOffset[6] = {
-        -R, -0.5f * R, 0.5f * R,
-        R, 0.5f * R, -0.5f * R
-     };
-
       for (int i = 0; i < 6; i++)
       {
-        vertices[i + 1].position = {
-          cx + xOffset[i],
-          cy + yOffset[i]
-        };
-
+        vertices[i + 1].position = {cx + xOffset[i],cy + yOffset[i]};
         vertices[i + 1].color = color;
         vertices[i + 1].tex_coord = {0, 0};
       }
-
-      int indices[18] = {
-        0, 1, 2,
-        0, 2, 3,
-        0, 3, 4,
-        0, 4, 5,
-        0, 5, 6,
-        0, 6, 1
-      };
-
-      SDL_RenderGeometry(
-        renderer,
-        nullptr,
-        vertices,
-        7,
-        indices,
-        18
+      SDL_RenderGeometry(renderer,nullptr,vertices,7,indices,18
       );
     }
   }
@@ -652,7 +640,7 @@ void runSDL(GOL& game,int format)
 {
   if (!SDL_Init(SDL_INIT_VIDEO))
   {
-    cout << "SDL Init Error: " << SDL_GetError() << endl;
+    cout << "Init Error: " << SDL_GetError() << endl;
     return;
   }
 
@@ -696,6 +684,14 @@ void runSDL(GOL& game,int format)
 
     if (currentTime - lastUpdate >= 400)
     {
+      if (format == 2)
+      {
+        game.update_field_H();
+      }
+      else
+      {
+        game.update_field();
+      }
       game.update_field();
       lastUpdate = currentTime;
     }
@@ -923,6 +919,8 @@ MOVERS\n  \
       system("cls");
       gameD.update_field_H();
     }
+    runSDL(gameD, 1);
+    runSDL(gameD, 2);
     //
   }
   default:
